@@ -4,6 +4,13 @@
 
 <p align="center">
 <a href="https://github.com/kopebax/liston-mcp/actions/workflows/ci.yml"><img src="https://github.com/kopebax/liston-mcp/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+<a href="https://github.com/kopebax/liston-mcp/releases/latest"><img src="https://img.shields.io/github/v/release/kopebax/liston-mcp?label=release&amp;color=2ea44f" alt="Latest release"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/kopebax/liston-mcp?color=blue" alt="License: MIT"></a>
+<a href="#build-from-source"><img src="https://img.shields.io/badge/Haskell-GHC%209.6%2B-5e5086?logo=haskell&amp;logoColor=white" alt="Haskell, GHC 9.6 or newer"></a>
+<a href="#installation-details"><img src="https://img.shields.io/badge/platform-Linux%20x86__64-555?logo=linux&amp;logoColor=white" alt="Platform: Linux x86_64"></a>
+<a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-stdio-555?logo=modelcontextprotocol&amp;logoColor=white" alt="MCP over stdio"></a>
+<a href="https://code.claude.com/docs"><img src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?logo=claude&amp;logoColor=white" alt="Claude Code plugin"></a>
+<a href="#languages"><img src="https://img.shields.io/badge/parser-Tree--sitter-4c9a2a" alt="Parser: Tree-sitter"></a>
 </p>
 
 Liston gives coding agents precise context instead of whole files. It parses a project with Tree-sitter, keeps a graph of declarations and references in a local SQLite file, and answers questions about it over MCP. It is written in Haskell, runs on your machine and sends nothing anywhere.
@@ -63,12 +70,10 @@ Single runs of version 0.3.0 in December 2026 on a four-core laptop (Intel i5-11
 
 ## How it works
 
-```mermaid
-flowchart LR
-    C[Claude Code] <-->|MCP over stdio| L[Liston]
-    F[Project files] -->|Tree-sitter, only changed files| L
-    L <--> G[(.liston/graph.sqlite)]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-dark.svg">
+  <img src="assets/how-it-works.svg" alt="Claude Code asks Liston over MCP and gets exact context. Liston parses changed project files with Tree-sitter and keeps the graph in SQLite.">
+</picture>
 
 Liston has no port, no background service and no settings. A question such as *how does `serve` reach `resolveEdges`?* is answered with exact places instead of files:
 
