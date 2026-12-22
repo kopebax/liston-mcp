@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/logo.png" alt="Liston logo" width="240"></p>
 
+<p align="center">
+<a href="https://github.com/kopebax/liston-mcp/actions/workflows/ci.yml"><img src="https://github.com/kopebax/liston-mcp/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+</p>
+
 Liston gives coding agents precise context instead of whole files. It parses a project with Tree-sitter, keeps a graph of declarations and references in a local SQLite file, and answers questions about it over MCP. It is written in Haskell, runs on your machine and sends nothing anywhere.
 
 Liston is based on the ideas of [surgical-context-mcp](https://github.com/erayerturk/surgical-context-mcp) by Eray Erturk and keeps its eleven tool names. It is a separate implementation in Haskell, with more languages and without Godot support.
@@ -26,6 +30,54 @@ There is nothing to choose or configure. Claude uses Liston when it helps; you c
 - *What breaks if I rename `checkout`?*
 - *Which tests should I run for my changes?*
 - *How does `login` reach the database?*
+
+## Numbers
+
+### Tokens
+
+Six questions about Liston's own source code (51 files), each answered by one tool call. *Whole files* is the size of the files behind the answer.
+
+| Question | Tool | Answer | Whole files |
+| --- | --- | ---: | ---: |
+| What do I need to change `resolveEdges`? | `get_edit_context` | 645 | 11,179 |
+| What breaks if I rename `clip`? | `check_rename_or_delete` | 298 | 22,803 |
+| What depends on `buildGraph`? | `get_symbol_impact` | 346 | 20,814 |
+| How does `serve` reach `resolveEdges`? | `find_flow` | 98 | 11,871 |
+| Which tests cover `parseRule`? | `tests_for` | 86 | 3,296 |
+| Where is the code about hooks? | `search_symbols` | 278 | 9,383 |
+| **Total** | | **1,751** | **79,346** |
+
+This is an upper bound on the savings: it assumes that every one of these files would otherwise be read in full, and it counts four characters as one token. Ask Claude for the *Liston token savings* to see the same table for your project.
+
+### Speed
+
+| Project | Files | References | First index | Question, nothing changed | Question after an edit | Peak memory |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Liston | 51 | 10,217 | 0.5 s | 0.01 s | 0.1 s | 113 MB |
+| [Flask](https://github.com/pallets/flask) | 101 | 10,090 | 0.9 s | 0.04 s | 0.3 s | 113 MB |
+| [Express](https://github.com/expressjs/express) | 149 | 17,199 | 0.9 s | 0.03 s | 0.1 s | 120 MB |
+| [Gin](https://github.com/gin-gonic/gin) | 110 | 23,817 | 1.2 s | 0.03 s | 0.2 s | 128 MB |
+| [Django](https://github.com/django/django) | 4,350 | 368,714 | 78 s | 2 s | 42 s | 756 MB |
+
+Single runs of version 0.3.0 in December 2026 on a four-core laptop (Intel i5-11300H) that was also doing other work. Projects with thousands of files work, but are still slow.
+
+## How it works
+
+```mermaid
+flowchart LR
+    C[Claude Code] <-->|MCP over stdio| L[Liston]
+    F[Project files] -->|Tree-sitter, only changed files| L
+    L <--> G[(.liston/graph.sqlite)]
+```
+
+Liston has no port, no background service and no settings. A question such as *how does `serve` reach `resolveEdges`?* is answered with exact places instead of files:
+
+```text
+1. `serve` (src/Liston/Runtime/Server.hs:22-37)
+2. calls `refresh` at src/Liston/Runtime/Server.hs:35 — defined in src/Liston/Index/Service.hs:84-94
+3. calls `updateIndex` at src/Liston/Index/Service.hs:93 — defined in src/Liston/Index/Service.hs:96-174
+4. calls `resolveEdges` at src/Liston/Index/Service.hs:149 — defined in src/Liston/Index/Resolver.hs:56-69
+```
 
 ## Tools
 
@@ -70,7 +122,13 @@ Every link carries its evidence:
 | NameOnly | The only declaration with that name; shown as *probable* |
 | Heuristic | Not linked |
 
-This is static analysis. Reflection, dependency injection by string, generated code and other repositories are invisible to it, so an empty result is never proof that code is unused.
+### Limits
+
+- This is static analysis. Reflection, dependency injection by string, generated code and other repositories are invisible to it, so an empty result is never proof that code is unused.
+- Links marked *probable* rest on a name alone: verify them.
+- Return types are not inferred, so chained calls such as `makeCart().checkout()` are linked by name at best.
+- Every session keeps its own graph in memory; see the numbers above for large projects.
+- The ready-made program is for Linux x86_64 only. [ROADMAP.md](ROADMAP.md) lists what is planned.
 
 ## Installation details
 
