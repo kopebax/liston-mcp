@@ -1,6 +1,7 @@
 #!/bin/sh
 # Installs Liston for the current user and adds it to Claude Code.
 #
+#   curl -fsSL https://raw.githubusercontent.com/kopebax/liston-mcp/main/install.sh | sh
 #   ./install.sh               the latest release
 #   ./install.sh FILE.tar.gz   an archive made by scripts/build-release.sh
 #
@@ -12,6 +13,8 @@ target=${LISTON_BIN_DIR:-$HOME/.local/bin}
 
 fail() { echo "Liston: $*" >&2; exit 1; }
 
+# A function, so that an interrupted download of this script runs nothing.
+main() {
 case "$(uname -s)-$(uname -m)" in
   Linux-x86_64) asset=liston-mcp-linux-x86_64.tar.gz ;;
   *) fail "there is no ready-made program for $(uname -s) $(uname -m). Build it from source, see README.md." ;;
@@ -30,7 +33,7 @@ else
   if ! { curl -fsSL "$url/$asset" -o "$work/$asset" && curl -fsSL "$url/$asset.sha256" -o "$work/$asset.sha256"; } 2>/dev/null; then
     # A private repository needs an authenticated GitHub CLI.
     command -v gh >/dev/null 2>&1 || fail "the download failed. If the repository is private, install the GitHub CLI and run: gh auth login"
-    gh release download -R "$repo" -p "$asset" -p "$asset.sha256" -D "$work" --clobber || fail "the download failed."
+    gh release download -R "$repo" -p "$asset" -p "$asset.sha256" -D "$work" --clobber </dev/null || fail "the download failed."
   fi
 fi
 
@@ -46,3 +49,6 @@ chmod 755 "$target/.liston-mcp.new"
 mv -f "$target/.liston-mcp.new" "$target/liston-mcp"
 
 "$target/liston-mcp" install
+}
+
+main "$@"

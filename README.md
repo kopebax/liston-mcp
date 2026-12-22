@@ -6,6 +6,27 @@ Liston gives coding agents precise context instead of whole files. It parses a p
 
 Liston is based on the ideas of [surgical-context-mcp](https://github.com/erayerturk/surgical-context-mcp) by Eray Erturk and keeps its eleven tool names. It is a separate implementation in Haskell, with more languages and without Godot support.
 
+## Quick start
+
+You need [Claude Code](https://code.claude.com/docs) on Linux x86_64. Install Liston once:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/kopebax/liston-mcp/main/install.sh | sh
+```
+
+Then work as usual, in any project:
+
+```sh
+cd your-project
+claude
+```
+
+There is nothing to choose or configure. Claude uses Liston when it helps; you can also ask directly:
+
+- *What breaks if I rename `checkout`?*
+- *Which tests should I run for my changes?*
+- *How does `login` reach the database?*
+
 ## Tools
 
 | Tool | Question it answers |
@@ -51,19 +72,11 @@ Every link carries its evidence:
 
 This is static analysis. Reflection, dependency injection by string, generated code and other repositories are invisible to it, so an empty result is never proof that code is unused.
 
-## Install
+## Installation details
 
-You need Claude Code on Linux x86_64. With the repository cloned, or just `install.sh` downloaded, run:
+The script downloads one self-contained program to `~/.local/bin`, checks its checksum and runs `liston-mcp install`, which adds a user-wide Claude Code plugin with the MCP server and a hook. Claude Code then starts Liston with every session, Liston finds the project and indexes it in the background, and it exits with the session.
 
-```sh
-./install.sh
-```
-
-Then start `claude` in any project. There is nothing to choose or configure: Claude Code starts Liston with the session, Liston finds the project and indexes it in the background, and it exits with the session.
-
-The script downloads one self-contained program to `~/.local/bin`, checks its checksum and runs `liston-mcp install`, which adds a user-wide Claude Code plugin with the MCP server and the hook below. While the repository is private, the download needs a GitHub CLI that is logged in.
-
-- **Update:** run `install.sh` again.
+- **Update:** run the install command again.
 - **Remove:** `liston-mcp uninstall`, then delete `~/.local/bin/liston-mcp`.
 
 ### Which project
