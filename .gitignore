@@ -1,0 +1,13 @@
+# Cabal
+dist-newstyle/
+cabal.project.local*
+.ghc.environment.*
+*.o
+*.hi
+*.hie
+*.dyn_o
+*.dyn_hi
+
+# Liston's own index
+.liston/
+/release/

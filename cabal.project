@@ -1,0 +1,9 @@
+packages: .
+
+optimization: 1
+
+-- The vendored grammars are tens of megabytes of C. Building the static variant
+-- only halves the build time, and nothing links the library dynamically.
+package liston-mcp
+  shared: False
+  executable-dynamic: False

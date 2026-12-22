@@ -1,0 +1,181 @@
+cabal-version:      3.0
+name:               liston-mcp
+version:            0.3.0.0
+synopsis:           Local code and data knowledge graph MCP server
+description:
+  Liston indexes a project with Tree-sitter into a local SQLite graph and serves
+  focused edit context, impact analysis and refactor-safety checks to coding
+  agents over MCP. Nothing leaves the machine.
+license:            MIT
+license-file:       LICENSE
+author:             Liston contributors
+category:           Development
+build-type:         Simple
+tested-with:        GHC ==9.6.6
+extra-doc-files:    README.md
+extra-source-files:
+  vendor/tree-sitter-bash/src/tree_sitter/*.h
+  vendor/tree-sitter-c-sharp/src/tree_sitter/*.h
+  vendor/tree-sitter-go/src/tree_sitter/*.h
+  vendor/tree-sitter-haskell/src/tree_sitter/*.h
+  vendor/tree-sitter-java/src/tree_sitter/*.h
+  vendor/tree-sitter-javascript/src/tree_sitter/*.h
+  vendor/tree-sitter-json/src/tree_sitter/*.h
+  vendor/tree-sitter-perl/src/tree_sitter/*.h
+  vendor/tree-sitter-php/php/src/tree_sitter/*.h
+  vendor/tree-sitter-powershell/src/tree_sitter/*.h
+  vendor/tree-sitter-python/src/tree_sitter/*.h
+  vendor/tree-sitter-rust/src/tree_sitter/*.h
+  vendor/tree-sitter-sql/src/tree_sitter/*.h
+  vendor/tree-sitter-typescript/tsx/src/tree_sitter/*.h
+  vendor/tree-sitter-typescript/typescript/src/tree_sitter/*.h
+  vendor/tree-sitter-haskell/src/*.h
+  vendor/tree-sitter-perl/src/*.h
+  vendor/tree-sitter-php/common/*.h
+  vendor/tree-sitter-typescript/common/*.h
+  vendor/tree-sitter/lib/include/tree_sitter/*.h
+  vendor/tree-sitter/lib/src/*.c
+  vendor/tree-sitter/lib/src/*.h
+  vendor/tree-sitter/lib/src/portable/*.h
+  vendor/tree-sitter/lib/src/unicode/*.h
+  cbits/*.h
+
+common shared
+  default-language:   GHC2021
+  default-extensions: LambdaCase, OverloadedStrings
+  ghc-options:        -Wall -Wcompat -Wincomplete-uni-patterns -Wincomplete-record-updates
+
+source-repository head
+  type:     git
+  location: https://github.com/kopebax/liston-mcp.git
+
+library
+  import:          shared
+  hs-source-dirs:  src
+  exposed-modules:
+    Liston.Core.Parallel
+    Liston.Core.Text
+    Liston.Core.Types
+    Liston.Core.Version
+    Liston.Data.LocaleAudit
+    Liston.Data.PO
+    Liston.Data.Placeholders
+    Liston.Extract
+    Liston.Extract.Api
+    Liston.Extract.Base
+    Liston.Extract.Code
+    Liston.Extract.Data
+    Liston.Extract.Imports
+    Liston.Extract.Serialization
+    Liston.Hooks.Guard
+    Liston.Hooks.Install
+    Liston.Index.Project
+    Liston.Index.ProjectConfig
+    Liston.Index.Resolver
+    Liston.Index.Scanner
+    Liston.Index.Service
+    Liston.MCP.Protocol
+    Liston.MCP.Tools
+    Liston.Parser.TreeSitter
+    Liston.Query.Architecture
+    Liston.Query.Diff
+    Liston.Query.EditContext
+    Liston.Query.Graph
+    Liston.Query.Impact
+    Liston.Query.Rename
+    Liston.Query.Search
+    Liston.Query.Source
+    Liston.Query.Telemetry
+    Liston.Query.Tests
+    Liston.Query.Translations
+    Liston.Runtime.Options
+    Liston.Runtime.Server
+    Liston.Storage.SQLite
+  other-modules:   Paths_liston_mcp
+  autogen-modules: Paths_liston_mcp
+  build-depends:
+    , aeson            >=2.1   && <2.4
+    , array            >=0.5   && <0.6
+    , base             >=4.18  && <5
+    , bytestring       >=0.11  && <0.13
+    , containers       >=0.6   && <0.9
+    , cryptohash-sha1  >=0.11  && <0.12
+    , directory        >=1.3   && <1.4
+    , filepath         >=1.4   && <1.6
+    , filepattern      >=0.1.3 && <0.2
+    , mtl              >=2.3   && <2.4
+    , process          >=1.6   && <1.7
+    , sqlite-simple    >=0.4.19 && <0.5
+    , text             >=2.0   && <3
+    , time             >=1.12  && <1.15
+    , unordered-containers >=0.2.19 && <0.3
+  include-dirs:
+    cbits
+    vendor/tree-sitter/lib/include
+    vendor/tree-sitter/lib/src
+    -- scanners in the shared "common" directories need the grammar headers
+    vendor/tree-sitter-php/php/src
+  cc-options:      -O1 -w
+  c-sources:
+    cbits/liston_ts.c
+    vendor/tree-sitter/lib/src/lib.c
+    vendor/tree-sitter-bash/src/parser.c
+    vendor/tree-sitter-bash/src/scanner.c
+    vendor/tree-sitter-c-sharp/src/parser.c
+    vendor/tree-sitter-c-sharp/src/scanner.c
+    vendor/tree-sitter-go/src/parser.c
+    vendor/tree-sitter-haskell/src/parser.c
+    vendor/tree-sitter-haskell/src/scanner.c
+    vendor/tree-sitter-java/src/parser.c
+    vendor/tree-sitter-javascript/src/parser.c
+    vendor/tree-sitter-javascript/src/scanner.c
+    vendor/tree-sitter-json/src/parser.c
+    vendor/tree-sitter-perl/src/parser.c
+    vendor/tree-sitter-perl/src/scanner.c
+    vendor/tree-sitter-php/php/src/parser.c
+    vendor/tree-sitter-php/php/src/scanner.c
+    vendor/tree-sitter-powershell/src/parser.c
+    vendor/tree-sitter-powershell/src/scanner.c
+    vendor/tree-sitter-python/src/parser.c
+    vendor/tree-sitter-python/src/scanner.c
+    vendor/tree-sitter-rust/src/parser.c
+    vendor/tree-sitter-rust/src/scanner.c
+    vendor/tree-sitter-sql/src/parser.c
+    vendor/tree-sitter-sql/src/scanner.c
+    vendor/tree-sitter-typescript/tsx/src/parser.c
+    vendor/tree-sitter-typescript/tsx/src/scanner.c
+    vendor/tree-sitter-typescript/typescript/src/parser.c
+    vendor/tree-sitter-typescript/typescript/src/scanner.c
+
+executable liston-mcp
+  import:         shared
+  main-is:        Main.hs
+  hs-source-dirs: app
+  build-depends:  base, liston-mcp, text
+  ghc-options:    -threaded -rtsopts "-with-rtsopts=-N4 -A16m"
+
+test-suite liston-tests
+  import:         shared
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is:        Main.hs
+  other-modules:
+    Fixtures
+    Harness
+    DataSpec
+    IndexSpec
+    LanguageSpec
+    ServerSpec
+    ToolSpec
+  build-depends:
+    , aeson
+    , base
+    , bytestring
+    , containers
+    , directory
+    , filepath
+    , liston-mcp
+    , process
+    , sqlite-simple
+    , text
+  ghc-options:    -threaded

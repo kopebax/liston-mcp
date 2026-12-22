@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: haskell-actions/setup@v2
+        id: haskell
+        with:
+          ghc-version: '9.6.6'
+          cabal-version: '3.10.3.0'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ${{ steps.haskell.outputs.cabal-store }}
+            dist-newstyle
+          key: ${{ runner.os }}-${{ hashFiles('liston-mcp.cabal', 'cabal.project', '.gitmodules') }}
+          restore-keys: ${{ runner.os }}-
+      - run: cabal build all --enable-tests
+      - run: cabal test all --enable-tests --test-show-details=direct
+      - run: test/e2e.sh "$(cabal list-bin liston-mcp)"
